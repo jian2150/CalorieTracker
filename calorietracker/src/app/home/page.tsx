@@ -43,24 +43,25 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../firebase/firebaseConfig';
 import LogoutButton from '../components/logoutbutton';
 import { Button } from '@/components/ui/button';
+import { CalorieGauge } from '../components/guage';
 
 export default function Home() {
   const router = useRouter();
-  const [uidChecked, setUidChecked] = useState(false); 
+  const [uidChecked, setUidChecked] = useState(false);
   const user = auth.currentUser;
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         console.log('User is signed in:', currentUser.uid);
-        setUidChecked(true); 
+        setUidChecked(true);
       } else {
         console.log('No user. Redirecting...');
-        router.replace('/'); 
+        router.replace('/');
       }
     });
 
-    return () => unsubscribe(); 
+    return () => unsubscribe();
   }, [router]);
 
   if (!uidChecked) {
@@ -81,7 +82,12 @@ export default function Home() {
 
       <div className="flex flex-col items-center justify-center h-full p-8">
         <LogoutButton />
-        <p>Welcome to the Home Page!</p>
+        <CalorieGauge />
+      </div>
+      <div className="flex flex-col items-center justify-center h-full p-8">
+        <Button onClick={() => router.replace('/add')}>
+          add intake        
+          </Button>
       </div>
     </div>
   );
