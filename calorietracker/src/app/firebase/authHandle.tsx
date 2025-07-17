@@ -1,5 +1,5 @@
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut  } from 'firebase/auth';
-import { auth, db } from './firebaseConfig'
+import { auth, } from './firebaseConfig'
 
 export const signUp = (email: string, password: string) => {
   return createUserWithEmailAndPassword(auth, email, password).then(res => res.user);
