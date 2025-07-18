@@ -15,7 +15,7 @@ const LogoutButton = () => {
                 router.replace('/');
             })
             .catch((error: { message: string | undefined; }) => {
-                console.log("signout failed")
+                console.log("signout failed", error.message);
             });
     };
 
