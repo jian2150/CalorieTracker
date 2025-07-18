@@ -25,7 +25,7 @@ const getFilteredDocuments = async <T extends object>(
   collectionName: string,
   field: string,
   operator: FirestoreOperator,
-  value: any
+  value: unknown
 ): Promise<T[]> => {
   const snapshot = await db
     .collection(collectionName)
