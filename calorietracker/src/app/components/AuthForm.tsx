@@ -50,14 +50,15 @@ const AuthForm = ({ isSignIn }: Props) => {
         console.log(user.uid);
         router.push('/home');
       }
-    } catch (err: unknown) {
-      if (
-        typeof err === 'object' &&
-        err !== null &&
-        'code' in err &&
-        typeof (err as any).code === 'string'
-      ) {
-        const code = (err as { code: string }).code;
+  } catch (err: unknown) {
+    // ✅ Safe type guard without using `any`
+    if (
+      typeof err === 'object' &&
+      err !== null &&
+      'code' in err &&
+      typeof (err as Record<string, unknown>).code === 'string'
+    ) {
+      const code = (err as { code: string }).code;
         //   } catch (err: unknown) {
         //       if (
         //   err &&
