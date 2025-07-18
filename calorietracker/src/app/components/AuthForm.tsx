@@ -50,30 +50,51 @@ const AuthForm = ({ isSignIn }: Props) => {
         console.log(user.uid);
         router.push('/home');
       }
-    } catch (err: any) {
-      const code = err.code;
+    } catch (err: unknown) {
+      if (
+        typeof err === 'object' &&
+        err !== null &&
+        'code' in err &&
+        typeof (err as any).code === 'string'
+      ) {
+        const code = (err as { code: string }).code;
+        //   } catch (err: unknown) {
+        //       if (
+        //   err &&
+        //   typeof err === 'object' &&
+        //   'code' in err &&
+        //   typeof (err as any).code === 'string'
+        // ) {
+        //   const code = (err as { code: string }).code;
+        // } catch (err: unknown) {
+        // if (err && typeof err === 'object' && 'code' in err) {
+        //   const code = (err as { code: string }).code;
 
-      if (isSignIn) {
-        if (code === 'auth/user-not-found' || code === 'auth/wrong-password') {
-          setError('Invalid email or password');
-        } else if (code === 'auth/invalid-email') {
-          setError('Invalid email format');
+        if (isSignIn) {
+          if (code === 'auth/user-not-found' || code === 'auth/wrong-password') {
+            setError('Invalid email or password');
+          } else if (code === 'auth/invalid-email') {
+            setError('Invalid email format');
+          } else {
+            setError('Sign in failed. Please try again.');
+          }
         } else {
-          setError('Sign in failed. Please try again.');
+          if (code === 'auth/email-already-in-use') {
+            setError('Email already in use');
+          } else if (code === 'auth/invalid-email') {
+            setError('Invalid email format');
+          } else if (code === 'auth/weak-password') {
+            setError('Password should be at least 6 characters');
+          } else {
+            setError('Sign up failed. Please try again.');
+          }
         }
       } else {
-        if (code === 'auth/email-already-in-use') {
-          setError('Email already in use');
-        } else if (code === 'auth/invalid-email') {
-          setError('Invalid email format');
-        } else if (code === 'auth/weak-password') {
-          setError('Password should be at least 6 characters');
-        } else {
-          setError('Sign up failed. Please try again.');
-        }
+        setError('An unexpected error occurred');
       }
     }
   };
+
 
 
 
