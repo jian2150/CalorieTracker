@@ -28,11 +28,11 @@ const AuthForm = ({ isSignIn }: Props) => {
       if (isSignIn) {
         const user = await signIn(email, password);
         console.log(user.uid);
-        router.push('/home');
+        router.push('/dashboard');
       } else {
         const user = await signUp(email, password);
         console.log(user.uid);
-        router.push('/home');
+        router.push('/dashboard');
       }
     } catch (err: unknown) {
       if (
