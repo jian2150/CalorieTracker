@@ -15,31 +15,15 @@ type Props = {
 }
 
 const AuthForm = ({ isSignIn }: Props) => {
+  // TODO remove email and password after test
   const [email, setEmail] = useState('123@gmail.com');
   const [password, setPassword] = useState('12345678');
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
 
-
-  // const handleSignIn = () => {
-  //   console.log(email, password)
-  //   if (isSignIn) {
-  //     signIn(email, password)
-  //       .then(user => {
-  //         console.log(user.uid);
-  //         router.push('/home');
-  //       })
-  //   } else {
-  //     signUp(email, password)
-  //       .then(user => {
-  //         console.log(user);
-  //         router.push('/home');
-  //       })
-  //   }
-  // };
   const handleSignIn = async () => {
     setError(null);
-
+// TODO remove console log
     try {
       if (isSignIn) {
         const user = await signIn(email, password);
@@ -51,7 +35,6 @@ const AuthForm = ({ isSignIn }: Props) => {
         router.push('/home');
       }
   } catch (err: unknown) {
-    // ✅ Safe type guard without using `any`
     if (
       typeof err === 'object' &&
       err !== null &&
@@ -59,18 +42,6 @@ const AuthForm = ({ isSignIn }: Props) => {
       typeof (err as Record<string, unknown>).code === 'string'
     ) {
       const code = (err as { code: string }).code;
-        //   } catch (err: unknown) {
-        //       if (
-        //   err &&
-        //   typeof err === 'object' &&
-        //   'code' in err &&
-        //   typeof (err as any).code === 'string'
-        // ) {
-        //   const code = (err as { code: string }).code;
-        // } catch (err: unknown) {
-        // if (err && typeof err === 'object' && 'code' in err) {
-        //   const code = (err as { code: string }).code;
-
         if (isSignIn) {
           if (code === 'auth/user-not-found' || code === 'auth/wrong-password') {
             setError('Invalid email or password');
@@ -150,15 +121,12 @@ const AuthForm = ({ isSignIn }: Props) => {
           <CardDescription>
             {isSignIn ? ' Enter your email below to login to your account' : 'Enter your email below to create your account'}
           </CardDescription>
-          {/* <CardAction> */}
           <Button
             variant="link"
             onClick={() => router.push(isSignIn ? '/signup' : '/')}
           >
             {isSignIn ? 'Sign Up' : 'Sign In'}
           </Button>
-
-          {/* </CardAction> */}
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSignIn}>
@@ -177,12 +145,6 @@ const AuthForm = ({ isSignIn }: Props) => {
               <div className="grid gap-2">
                 <div className="flex items-center">
                   <Label htmlFor="password">Password</Label>
-                  {/* <a
-                    href="#"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
-                  >
-                    Forgot your password?
-                  </a> */}
                 </div>
                 <Input
                   id="password"
@@ -196,17 +158,11 @@ const AuthForm = ({ isSignIn }: Props) => {
           </form>
         </CardContent>
         <CardFooter className="flex-col gap-2">
-          {/* <Button type="submit" className="w-full">
-            Login
-          </Button> */}
           <Button
             onClick={handleSignIn}
           >
             {isSignIn ? "Sign In" : "Sign Up"}
           </Button>
-          {/* <Button variant="outline" className="w-full">
-            Login with Google
-          </Button> */}
         </CardFooter>
       </Card>
     </div>
