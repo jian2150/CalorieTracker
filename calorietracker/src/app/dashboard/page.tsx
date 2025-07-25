@@ -58,18 +58,18 @@
 
 "use client"
 import { AppSidebar } from "../components/appsidebar"
-import { ChartAreaInteractive } from "../components/chartarea"
-import { DataTable } from "../components/datatable"
-import { SectionCards } from "../components/sectioncards"
+// import { ChartAreaInteractive } from "../components/chartarea"
+// import { DataTable } from "../components/datatable"
+// import { SectionCards } from "../components/sectioncards"
 import { SiteHeader } from "../components/header"
 import {
   SidebarInset,
   SidebarProvider,
 } from "@/components/ui/sidebar"
 
-import data from "./data.json"
-import { Button } from "@/components/ui/button"
-import { auth } from "../firebase/firebaseConfig"
+// import data from "./data.json"
+// import { Button } from "@/components/ui/button"
+// import { auth } from "../firebase/firebaseConfig"
 import { CalorieGauge } from "../components/guage"
 
 export default function Page() {
