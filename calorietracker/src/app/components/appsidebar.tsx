@@ -3,22 +3,18 @@
 import * as React from "react"
 import {
   IconCamera,
-  IconChartBar,
   IconDashboard,
   IconDatabase,
   IconFileAi,
   IconFileDescription,
-  IconFileWord,
-  IconFolder,
-  IconHelp,
+
   IconHistory,
   IconInnerShadowTop,
   IconListDetails,
   IconMeat,
   IconReport,
-  IconSearch,
+  
   IconSettings,
-  IconUsers,
 } from "@tabler/icons-react"
 import { NavDocuments } from "./navdocuments"
 import { NavMain } from "./navmain"

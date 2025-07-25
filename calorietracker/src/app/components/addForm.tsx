@@ -12,7 +12,7 @@ export default function AddForm() {
   const [calories, setCalories] = useState('');
   const [photo, setPhoto] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
-  const user = auth.currentUser;
+  // const user = auth.currentUser;
 
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {

@@ -23,7 +23,7 @@ const AuthForm = ({ isSignIn }: Props) => {
 
   const handleSignIn = async () => {
     setError(null);
-// TODO remove console log
+    // TODO remove console log
     try {
       if (isSignIn) {
         const user = await signIn(email, password);
@@ -34,14 +34,14 @@ const AuthForm = ({ isSignIn }: Props) => {
         console.log(user.uid);
         router.push('/home');
       }
-  } catch (err: unknown) {
-    if (
-      typeof err === 'object' &&
-      err !== null &&
-      'code' in err &&
-      typeof (err as Record<string, unknown>).code === 'string'
-    ) {
-      const code = (err as { code: string }).code;
+    } catch (err: unknown) {
+      if (
+        typeof err === 'object' &&
+        err !== null &&
+        'code' in err &&
+        typeof (err as Record<string, unknown>).code === 'string'
+      ) {
+        const code = (err as { code: string }).code;
         if (isSignIn) {
           if (code === 'auth/user-not-found' || code === 'auth/wrong-password') {
             setError('Invalid email or password');
