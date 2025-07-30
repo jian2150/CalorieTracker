@@ -34,33 +34,78 @@
         setPhoto(e.target.files[0]);
       }
     };
+    // const handleSubmit = async () => {
+    //   if (!calories || !time) {
+    //     alert("Please enter both time and calories.");
+    //     return;
+    //   }
+
+    //   try {
+    //     setLoading(true);
+
+    //     await addDoc(collection(db, "calorie_entries"), {
+    //       calories: Number(calories),
+    //       time,
+    //       createdAt: Timestamp.now(),
+    //       uid: auth.currentUser?.uid
+    //     });
+
+    //     alert("Calorie entry added!");
+    //     setCalories('');
+    //     setTime('');
+    //     setPhoto(null);
+    //   } catch (error) {
+    //     console.error("Error adding calorie entry:", error);
+    //     alert("Failed to save data.");
+    //   } finally {
+    //     setLoading(false);
+    //   }
+    // };
     const handleSubmit = async () => {
-      if (!calories || !time) {
-        alert("Please enter both time and calories.");
-        return;
-      }
+  if (!photo || !time) {
+    alert("Please provide both time and photo.");
+    return;
+  }
 
-      try {
-        setLoading(true);
+  try {
+    setLoading(true);
 
-        await addDoc(collection(db, "calorie_entries"), {
-          calories: Number(calories),
-          time,
-          createdAt: Timestamp.now(),
-          uid: auth.currentUser?.uid
-        });
+    const formData = new FormData();
+    formData.append("image", photo);
 
-        alert("Calorie entry added!");
-        setCalories('');
-        setTime('');
-        setPhoto(null);
-      } catch (error) {
-        console.error("Error adding calorie entry:", error);
-        alert("Failed to save data.");
-      } finally {
-        setLoading(false);
-      }
-    };
+    const res = await fetch("/api/estimate-calories", {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || !data.calories) {
+      throw new Error(data.error || "Failed to estimate calories.");
+    }
+
+    const estimatedCalories = Number(data.calories);
+
+    await addDoc(collection(db, "calorie_entries"), {
+      calories: estimatedCalories,
+      time,
+      createdAt: Timestamp.now(),
+      uid: auth.currentUser?.uid,
+    });
+
+    alert(`Entry saved! Estimated: ${estimatedCalories} kcal`);
+
+    setCalories(estimatedCalories.toString()); // optional: keep it in state
+    setTime('');
+    setPhoto(null);
+  } catch (error) {
+    console.error("Error adding calorie entry:", error);
+    alert("Something went wrong.");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
 
   return (
@@ -108,7 +153,7 @@
             />
           </div>
 
-          <div className="border border-black p-3 rounded-md">
+          {/* <div className="border border-black p-3 rounded-md">
             <label className="block text-sm">Calorie Amount</label>
             <input
               type="number"
@@ -116,7 +161,7 @@
               value={calories}
               onChange={(e) => setCalories(e.target.value)}
             />
-          </div>
+          </div> */}
 
           <div>
             <Button onClick={handleSubmit} disabled={loading}>
