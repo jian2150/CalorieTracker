@@ -1,3 +1,5 @@
+
+"use client"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "../components/appsidebar";
 import { ChartAreaInteractive } from "../components/chartarea";

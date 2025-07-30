@@ -100,7 +100,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       }
     })
     return () => unsubscribe()
-  }, [])
+  }, [user])
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>

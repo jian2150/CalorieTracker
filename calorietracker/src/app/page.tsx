@@ -1,7 +1,7 @@
 'use client';
 import AuthForm from "./components/AuthForm";
 import { Button } from "@/components/ui/button";
-import { auth } from './firebase/firebaseConfig'; // adjust path if needed
+import { auth } from './firebase/firebaseConfig';
 import React from 'react';
 
 export default function signInScreen() {
