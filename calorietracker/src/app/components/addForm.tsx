@@ -9,21 +9,18 @@
     Dialog,
     DialogClose,
     DialogContent,
-    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
     DialogTrigger,
   } from "@/components/ui/dialog"
-  import { Input } from "@/components/ui/input"
-  import { Label } from "@/components/ui/label"
 
 
 
 
   export default function AddForm() {
     const [time, setTime] = useState('');
-    const [calories, setCalories] = useState('');
+    // const [calories, setCalories] = useState('');
     const [photo, setPhoto] = useState<File | null>(null);
     const [loading, setLoading] = useState(false);
     // const user = auth.currentUser;
@@ -95,7 +92,7 @@
 
     alert(`Entry saved! Estimated: ${estimatedCalories} kcal`);
 
-    setCalories(estimatedCalories.toString()); // optional: keep it in state
+    // setCalories(estimatedCalories.toString()); 
     setTime('');
     setPhoto(null);
   } catch (error) {
