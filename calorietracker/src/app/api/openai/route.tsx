@@ -37,5 +37,10 @@ export async function POST(req: NextRequest) {
     const data = await res.json()
     const output = data.choices?.[0]?.message?.content?.trim()
 
+     if (!output) {
+    console.error("GPT response error:", data);
+    return NextResponse.json({ error: "No output from GPT" }, { status: 500 });
+  }
+
     return NextResponse.json({ calories: output })
 }
