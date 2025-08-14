@@ -67,46 +67,7 @@ const AuthForm = ({ isSignIn }: Props) => {
     }
   };
 
-
-
-
-
-
   return (
-    //     <form onSubmit={handleSignIn}>
-    //   <div className="flex flex-col gap-6">
-    //     <div className="grid gap-2">
-    //       <Label htmlFor="email">Email</Label>
-    //       <Input
-    //         id="email"
-    //         type="email"
-    //         placeholder="m@example.com"
-    //         required
-    //         value={email}
-    //         onChange={(e) => setEmail(e.target.value)}
-    //       />
-    //     </div>
-    //     <div className="grid gap-2">
-    //       <div className="flex items-center">
-    //         <Label htmlFor="password">Password</Label>
-    //         <a
-    //           href="#"
-    //           className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
-    //         >
-    //           Forgot your password?
-    //         </a>
-    //       </div>
-    //       <Input
-    //         id="password"
-    //         type="password"
-    //         required
-    //         value={password}
-    //         onChange={(e) => setPassword(e.target.value)}
-    //       />
-    //     </div>
-    //   </div>
-    // </form>
-
     <div className="bg-white min-h-screen flex justify-center pt-[450px]">
       <Card className="w-full max-w-sm">
         <CardHeader>
