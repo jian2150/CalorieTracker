@@ -15,8 +15,7 @@ import { addDoc, collection, Timestamp } from 'firebase/firestore';import {
 
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
-
-
+import { FirebaseError } from "firebase/app"; // at the top with your other imports
 
 
 export default function AddForm() {
@@ -33,6 +32,63 @@ export default function AddForm() {
       setPhoto(e.target.files[0]);
     }
   };
+
+// const handleSubmit = async () => {
+//   const uid = auth.currentUser?.uid;
+//   if (!uid) {
+//     alert("You must be signed in.");
+//     return;
+//   }
+//   if (!photo || !time) {
+//     alert("Please provide both time and photo.");
+//     return;
+//   }
+
+//   try {
+//     setLoading(true);
+
+//     const formData = new FormData();
+//     formData.append("image", photo);
+
+//     const res = await fetch("/api/openai", { method: "POST", body: formData });
+
+//     if (!res.ok) {
+//       const msg = await res.text();
+//       throw new Error(`OpenAI API route failed (${res.status}): ${msg}`);
+//     }
+
+//     const data = await res.json();
+//     if (!data?.calories) throw new Error("API did not return 'calories'.");
+
+//     const estimatedCalories = Number(data.calories);
+
+//     await addDoc(collection(db, "calorie_entries"), {
+//       name,
+//       calories: estimatedCalories,
+//       time,
+//       createdAt: Timestamp.now(),
+//       uid,
+//     });
+
+//     if (saveToMealset) {
+//       await addDoc(collection(db, "meal_sets"), {
+//         uid, 
+//         name,
+//         calories: estimatedCalories,
+//         createdAt: Timestamp.now(),
+//       });
+//     }
+
+//     alert(`Entry saved! Estimated: ${estimatedCalories} kcal`);
+//     setTime("");
+//     setPhoto(null);
+//   } catch (error: any) {
+//     console.error("Submit error:", error);
+//     alert(error?.message || "Something went wrong.");
+//   } finally {
+//     setLoading(false);
+//   }
+// };
 
 const handleSubmit = async () => {
   const uid = auth.currentUser?.uid;
@@ -73,7 +129,7 @@ const handleSubmit = async () => {
 
     if (saveToMealset) {
       await addDoc(collection(db, "meal_sets"), {
-        uid, 
+        uid,
         name,
         calories: estimatedCalories,
         createdAt: Timestamp.now(),
@@ -83,14 +139,21 @@ const handleSubmit = async () => {
     alert(`Entry saved! Estimated: ${estimatedCalories} kcal`);
     setTime("");
     setPhoto(null);
-  } catch (error: any) {
-    console.error("Submit error:", error);
-    alert(error?.message || "Something went wrong.");
+  } catch (error: unknown) {
+    if (error instanceof FirebaseError) {
+      console.error("Firebase error:", error);
+      alert(error.message);
+    } else if (error instanceof Error) {
+      console.error("Error:", error);
+      alert(error.message);
+    } else {
+      console.error("Unknown error:", error);
+      alert("Something went wrong.");
+    }
   } finally {
     setLoading(false);
   }
 };
-
 
 
   return (
