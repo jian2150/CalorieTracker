@@ -3,9 +3,7 @@
 import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { auth, db } from "../firebase/firebaseConfig"
-import { addDoc, collection, doc, setDoc, Timestamp } from 'firebase/firestore';
-import { Input } from "@/components/ui/input"
-import {
+import { addDoc, collection, Timestamp } from 'firebase/firestore';import {
   Dialog,
   DialogClose,
   DialogContent,
@@ -36,69 +34,6 @@ export default function AddForm() {
     }
   };
 
-// const handleSubmit = async () => {
-//   const uid = auth.currentUser?.uid;
-//   if (!uid) {
-//     alert("You must be signed in.");
-//     return;
-//   }
-//   if (!photo || !time) {
-//     alert("Please provide both time and photo.");
-//     return;
-//   }
-
-//   try {
-//     setLoading(true);
-
-//     const formData = new FormData();
-//     formData.append("image", photo);
-
-//     const res = await fetch("/api/openai", { method: "POST", body: formData });
-
-//     // surface API errors clearly
-//     if (!res.ok) {
-//       const msg = await res.text();
-//       throw new Error(`OpenAI API route failed (${res.status}): ${msg}`);
-//     }
-
-//     const data = await res.json();
-//     if (!data?.calories) throw new Error("API did not return 'calories'.");
-
-//     const estimatedCalories = Number(data.calories);
-
-//     await addDoc(collection(db, "calorie_entries"), {
-//       name,
-//       calories: estimatedCalories,
-//       time,
-//       createdAt: Timestamp.now(),
-//       uid,
-//     });
-
-//     // if checkbox checked -> create/update /meal_sets/{uid}
-//     if (saveToMealset) {
-//       await setDoc(
-//         doc(db, "meal_sets", uid),
-//         {
-//           name,
-//           calories: estimatedCalories,
-//           createdAt: Timestamp.now(),
-//           uid, // << include uid to satisfy rules
-//         },
-//         { merge: true }
-//       );
-//     }
-
-//     alert(`Entry saved! Estimated: ${estimatedCalories} kcal`);
-//     setTime("");
-//     setPhoto(null);
-//     // setSaveToMealset(false);
-//   } catch (error: any) {
-//     console.error("Submit error:", error);
-//     alert(error?.message || "Something went wrong.");
-//   } finally {
-//     setLoading(false);
-//   }
-// };
 const handleSubmit = async () => {
   const uid = auth.currentUser?.uid;
   if (!uid) {
@@ -118,7 +53,6 @@ const handleSubmit = async () => {
 
     const res = await fetch("/api/openai", { method: "POST", body: formData });
 
-    // surface API errors clearly
     if (!res.ok) {
       const msg = await res.text();
       throw new Error(`OpenAI API route failed (${res.status}): ${msg}`);
@@ -129,7 +63,6 @@ const handleSubmit = async () => {
 
     const estimatedCalories = Number(data.calories);
 
-    // main intake entry
     await addDoc(collection(db, "calorie_entries"), {
       name,
       calories: estimatedCalories,
@@ -138,10 +71,9 @@ const handleSubmit = async () => {
       uid,
     });
 
-    // ✅ if checkbox checked -> create a new doc in top-level /meal_sets
     if (saveToMealset) {
       await addDoc(collection(db, "meal_sets"), {
-        uid, // REQUIRED by rules
+        uid, 
         name,
         calories: estimatedCalories,
         createdAt: Timestamp.now(),
@@ -151,7 +83,6 @@ const handleSubmit = async () => {
     alert(`Entry saved! Estimated: ${estimatedCalories} kcal`);
     setTime("");
     setPhoto(null);
-    // setSaveToMealset(false);
   } catch (error: any) {
     console.error("Submit error:", error);
     alert(error?.message || "Something went wrong.");

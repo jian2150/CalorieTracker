@@ -135,20 +135,20 @@
 
 'use client';
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signIn, signUp } from '../firebase/authHandle';
-import { db } from "../firebase/firebaseConfig";                 // NEW
-import { doc, setDoc } from "firebase/firestore";                // NEW
+import { db } from "../firebase/firebaseConfig";                  
+import { doc, setDoc } from "firebase/firestore";               
 import React from 'react';
 
 type Props = { isSignIn: boolean }
 
 const AuthForm = ({ isSignIn }: Props) => {
-  const [name, setName] = useState('');                          // NEW
+  const [name, setName] = useState('');                        
   const [email, setEmail] = useState('123@gmail.com');
   const [password, setPassword] = useState('12345678');
   const router = useRouter();
@@ -167,7 +167,6 @@ const AuthForm = ({ isSignIn }: Props) => {
           return;
         }
         const user = await signUp(email, password);
-        // ✅ create users/{uid} with email & name
         await setDoc(doc(db, "users", user.uid), {
           email,
           name: name.trim(),
@@ -209,7 +208,6 @@ const AuthForm = ({ isSignIn }: Props) => {
         </CardHeader>
 
         <CardContent>
-          {/* prevent page refresh on submit */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -252,16 +250,10 @@ const AuthForm = ({ isSignIn }: Props) => {
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
-              {/* Submit button inside form so Enter key works */}
               <Button type="submit">{isSignIn ? "Sign In" : "Sign Up"}</Button>
             </div>
           </form>
         </CardContent>
-
-        {/* If you prefer button outside the form: keep below and remove the one above */}
-        {/* <CardFooter className="flex-col gap-2">
-          <Button onClick={handleSignIn}>{isSignIn ? "Sign In" : "Sign Up"}</Button>
-        </CardFooter> */}
       </Card>
     </div>
   );
