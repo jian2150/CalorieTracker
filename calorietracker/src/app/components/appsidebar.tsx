@@ -39,7 +39,7 @@ const data = {
     { title: "Dashboard", url: "/dashboard", icon: IconDashboard },
     { title: "Goals ", url: "#", icon: IconListDetails },
     { title: "History", url: "/history", icon: IconHistory },
-    { title: "Meals", url: "#", icon: IconMeat },
+    { title: "Meals", url: "/meals", icon: IconMeat },
 
   ],
   navClouds: [

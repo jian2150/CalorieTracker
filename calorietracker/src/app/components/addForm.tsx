@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { auth, db } from "../firebase/firebaseConfig"
-import { addDoc, collection, Timestamp } from 'firebase/firestore';
-
+import { addDoc, collection, doc, setDoc, Timestamp } from 'firebase/firestore';
+import { Input } from "@/components/ui/input"
 import {
   Dialog,
   DialogClose,
@@ -15,15 +15,19 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 
+import { Checkbox } from "@/components/ui/checkbox"
+import { Label } from "@/components/ui/label"
+
 
 
 
 export default function AddForm() {
   const [time, setTime] = useState('');
-  // const [calories, setCalories] = useState('');
   const [photo, setPhoto] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
-  // const user = auth.currentUser;
+  const [name, setName] = useState("");
+  const [saveToMealset, setSaveToMealset] = useState(false);
+
 
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -31,79 +35,130 @@ export default function AddForm() {
       setPhoto(e.target.files[0]);
     }
   };
-  // const handleSubmit = async () => {
-  //   if (!calories || !time) {
-  //     alert("Please enter both time and calories.");
-  //     return;
-  //   }
 
-  //   try {
-  //     setLoading(true);
+// const handleSubmit = async () => {
+//   const uid = auth.currentUser?.uid;
+//   if (!uid) {
+//     alert("You must be signed in.");
+//     return;
+//   }
+//   if (!photo || !time) {
+//     alert("Please provide both time and photo.");
+//     return;
+//   }
 
-  //     await addDoc(collection(db, "calorie_entries"), {
-  //       calories: Number(calories),
-  //       time,
-  //       createdAt: Timestamp.now(),
-  //       uid: auth.currentUser?.uid
-  //     });
+//   try {
+//     setLoading(true);
 
-  //     alert("Calorie entry added!");
-  //     setCalories('');
-  //     setTime('');
-  //     setPhoto(null);
-  //   } catch (error) {
-  //     console.error("Error adding calorie entry:", error);
-  //     alert("Failed to save data.");
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-  const handleSubmit = async () => {
-    if (!photo || !time) {
-      alert("Please provide both time and photo.");
-      return;
+//     const formData = new FormData();
+//     formData.append("image", photo);
+
+//     const res = await fetch("/api/openai", { method: "POST", body: formData });
+
+//     // surface API errors clearly
+//     if (!res.ok) {
+//       const msg = await res.text();
+//       throw new Error(`OpenAI API route failed (${res.status}): ${msg}`);
+//     }
+
+//     const data = await res.json();
+//     if (!data?.calories) throw new Error("API did not return 'calories'.");
+
+//     const estimatedCalories = Number(data.calories);
+
+//     await addDoc(collection(db, "calorie_entries"), {
+//       name,
+//       calories: estimatedCalories,
+//       time,
+//       createdAt: Timestamp.now(),
+//       uid,
+//     });
+
+//     // if checkbox checked -> create/update /meal_sets/{uid}
+//     if (saveToMealset) {
+//       await setDoc(
+//         doc(db, "meal_sets", uid),
+//         {
+//           name,
+//           calories: estimatedCalories,
+//           createdAt: Timestamp.now(),
+//           uid, // << include uid to satisfy rules
+//         },
+//         { merge: true }
+//       );
+//     }
+
+//     alert(`Entry saved! Estimated: ${estimatedCalories} kcal`);
+//     setTime("");
+//     setPhoto(null);
+//     // setSaveToMealset(false);
+//   } catch (error: any) {
+//     console.error("Submit error:", error);
+//     alert(error?.message || "Something went wrong.");
+//   } finally {
+//     setLoading(false);
+//   }
+// };
+const handleSubmit = async () => {
+  const uid = auth.currentUser?.uid;
+  if (!uid) {
+    alert("You must be signed in.");
+    return;
+  }
+  if (!photo || !time) {
+    alert("Please provide both time and photo.");
+    return;
+  }
+
+  try {
+    setLoading(true);
+
+    const formData = new FormData();
+    formData.append("image", photo);
+
+    const res = await fetch("/api/openai", { method: "POST", body: formData });
+
+    // surface API errors clearly
+    if (!res.ok) {
+      const msg = await res.text();
+      throw new Error(`OpenAI API route failed (${res.status}): ${msg}`);
     }
 
-    try {
-      setLoading(true);
+    const data = await res.json();
+    if (!data?.calories) throw new Error("API did not return 'calories'.");
 
-      const formData = new FormData();
-      formData.append("image", photo);
+    const estimatedCalories = Number(data.calories);
 
-      const res = await fetch("/api/openai", {
-        method: "POST",
-        body: formData,
-      });
+    // main intake entry
+    await addDoc(collection(db, "calorie_entries"), {
+      name,
+      calories: estimatedCalories,
+      time,
+      createdAt: Timestamp.now(),
+      uid,
+    });
 
-      const data = await res.json();
-
-      if (!res.ok || !data.calories) {
-        alert(data.error || "Failed to estimate calories.");
-        return;
-      }
-
-
-      const estimatedCalories = Number(data.calories);
-
-      await addDoc(collection(db, "calorie_entries"), {
+    // ✅ if checkbox checked -> create a new doc in top-level /meal_sets
+    if (saveToMealset) {
+      await addDoc(collection(db, "meal_sets"), {
+        uid, // REQUIRED by rules
+        name,
         calories: estimatedCalories,
-        time,
         createdAt: Timestamp.now(),
-        uid: auth.currentUser?.uid,
       });
-
-      alert(`Entry saved! Estimated: ${estimatedCalories} kcal`);
-
-      // setCalories(estimatedCalories.toString()); 
-      setTime('');
-      setPhoto(null);
-    } catch (error) {
-      console.error("Error adding calorie entry:", error);
-      alert("Something went wrong.");
-    } finally {
-      setLoading(false);
     }
-  };
+
+    alert(`Entry saved! Estimated: ${estimatedCalories} kcal`);
+    setTime("");
+    setPhoto(null);
+    // setSaveToMealset(false);
+  } catch (error: any) {
+    console.error("Submit error:", error);
+    alert(error?.message || "Something went wrong.");
+  } finally {
+    setLoading(false);
+  }
+};
 
 
 
@@ -113,35 +168,25 @@ export default function AddForm() {
         <Button variant="outline">Add Intake</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
-
-
-
         <DialogHeader>
           <DialogTitle>Add Intake</DialogTitle>
-          {/* <DialogDescription>
-                Make changes to your profile here. Click save when you&apos;re
-                done.
-              </DialogDescription> */}
         </DialogHeader>
-
-
-
-        {/* <div className="grid gap-4">
-              <div className="grid gap-3">
-                <Label htmlFor="name-1">Name</Label>
-                <Input id="name-1" name="name" defaultValue="Pedro Duarte" />
-              </div>
-              <div className="grid gap-3">
-                <Label htmlFor="username-1">Username</Label>
-                <Input id="username-1" name="username" defaultValue="@peduarte" />
-              </div>
-            </div> */}
-
-
-
-
         <div className="text-black space-y-6">
           <div className="border-2 border-black p-6 rounded-lg w-80 space-y-6">
+
+
+            <div className="border border-black p-3 rounded-md">
+              <label className="block text-sm">Name</label>
+              <input
+                type="text"
+                placeholder="Name"
+                className="bg-white border-none outline-none text-black w-full"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+
+
             <div className="border border-black p-3 rounded-md">
               <label className="block text-sm">Time</label>
               <input
@@ -151,16 +196,6 @@ export default function AddForm() {
                 onChange={(e) => setTime(e.target.value)}
               />
             </div>
-
-            {/* <div className="border border-black p-3 rounded-md">
-            <label className="block text-sm">Calorie Amount</label>
-            <input
-              type="number"
-              className="bg-white border-none outline-none text-black w-full"
-              value={calories}
-              onChange={(e) => setCalories(e.target.value)}
-            />
-          </div> */}
 
             <div className="border border-black p-2 rounded-md text-center">
               <label htmlFor="photo-upload" className="cursor-pointer">
@@ -175,6 +210,16 @@ export default function AddForm() {
               />
               {photo && <p className="text-xs mt-2">{photo.name}</p>}
             </div>
+
+            <div className="flex items-center gap-3">
+              <Checkbox
+                id="terms"
+                checked={saveToMealset}
+                onCheckedChange={(v) => setSaveToMealset(Boolean(v))}
+              />
+              <Label htmlFor="terms">Save into Mealset</Label>
+            </div>
+
 
             <div>
               <Button onClick={handleSubmit} disabled={loading}>

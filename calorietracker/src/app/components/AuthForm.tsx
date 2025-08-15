@@ -1,21 +1,154 @@
+// 'use client';
+// import { Button } from "@/components/ui/button"
+// import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, } from "@/components/ui/card"
+// import { Input } from "@/components/ui/input"
+// import { Label } from "@/components/ui/label"
+// import { useRouter } from "next/navigation";
+// import { useState } from "react";
+// import { signIn, signUp } from '../firebase/authHandle';
+// import React from 'react';
+
+
+
+// type Props = {
+//   isSignIn: boolean
+// }
+
+// const AuthForm = ({ isSignIn }: Props) => {
+//   // TODO remove email and password after test
+//   const [email, setEmail] = useState('123@gmail.com');
+//   const [password, setPassword] = useState('12345678');
+//   const router = useRouter();
+//   const [error, setError] = useState<string | null>(null);
+
+//   const handleSignIn = async () => {
+//     setError(null);
+//     // TODO remove console log
+//     try {
+//       if (isSignIn) {
+//         const user = await signIn(email, password);
+//         console.log(user.uid);
+//         router.push('/dashboard');
+//       } else {
+//         const user = await signUp(email, password);
+//         console.log(user.uid);
+//         router.push('/dashboard');
+//       }
+//     } catch (err: unknown) {
+//       if (
+//         typeof err === 'object' &&
+//         err !== null &&
+//         'code' in err &&
+//         typeof (err as Record<string, unknown>).code === 'string'
+//       ) {
+//         const code = (err as { code: string }).code;
+//         if (isSignIn) {
+//           if (code === 'auth/user-not-found' || code === 'auth/wrong-password') {
+//             setError('Invalid email or password');
+//           } else if (code === 'auth/invalid-email') {
+//             setError('Invalid email format');
+//           } else {
+//             setError('Sign in failed. Please try again.');
+//           }
+//         } else {
+//           if (code === 'auth/email-already-in-use') {
+//             setError('Email already in use');
+//           } else if (code === 'auth/invalid-email') {
+//             setError('Invalid email format');
+//           } else if (code === 'auth/weak-password') {
+//             setError('Password should be at least 6 characters');
+//           } else {
+//             setError('Sign up failed. Please try again.');
+//           }
+//         }
+//       } else {
+//         setError('An unexpected error occurred');
+//       }
+//     }
+//   };
+
+//   return (
+//     <div className="bg-white min-h-screen flex justify-center pt-[450px]">
+//       <Card className="w-full max-w-sm">
+//         <CardHeader>
+//           {error && (
+//             <p className="text-sm text-red-600 font-medium pt-2">
+//               {error}
+//             </p>
+//           )}
+//           <CardTitle>
+//             {isSignIn ? 'Login to your account' : 'Create your account'}
+//           </CardTitle>
+//           <CardDescription>
+//             {isSignIn ? ' Enter your email below to login to your account' : 'Enter your email below to create your account'}
+//           </CardDescription>
+//           <Button
+//             variant="link"
+//             onClick={() => router.push(isSignIn ? '/signup' : '/')}
+//           >
+//             {isSignIn ? 'Sign Up' : 'Sign In'}
+//           </Button>
+//         </CardHeader>
+//         <CardContent>
+//           <form onSubmit={handleSignIn}>
+//             <div className="flex flex-col gap-6">
+//               <div className="grid gap-2">
+//                 <Label htmlFor="email">Email</Label>
+//                 <Input
+//                   id="email"
+//                   type="email"
+//                   placeholder="m@example.com"
+//                   required
+//                   value={email}
+//                   onChange={(e) => setEmail(e.target.value)}
+//                 />
+//               </div>
+//               <div className="grid gap-2">
+//                 <div className="flex items-center">
+//                   <Label htmlFor="password">Password</Label>
+//                 </div>
+//                 <Input
+//                   id="password"
+//                   type="password"
+//                   required
+//                   value={password}
+//                   onChange={(e) => setPassword(e.target.value)}
+//                 />
+//               </div>
+//             </div>
+//           </form>
+//         </CardContent>
+//         <CardFooter className="flex-col gap-2">
+//           <Button
+//             onClick={handleSignIn}
+//           >
+//             {isSignIn ? "Sign In" : "Sign Up"}
+//           </Button>
+//         </CardFooter>
+//       </Card>
+//     </div>
+
+//   )
+// }
+// export default AuthForm
+
+
 'use client';
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signIn, signUp } from '../firebase/authHandle';
+import { db } from "../firebase/firebaseConfig";                 // NEW
+import { doc, setDoc } from "firebase/firestore";                // NEW
 import React from 'react';
 
-
-
-type Props = {
-  isSignIn: boolean
-}
+type Props = { isSignIn: boolean }
 
 const AuthForm = ({ isSignIn }: Props) => {
-  // TODO remove email and password after test
+  const [name, setName] = useState('');                          // NEW
   const [email, setEmail] = useState('123@gmail.com');
   const [password, setPassword] = useState('12345678');
   const router = useRouter();
@@ -23,43 +156,37 @@ const AuthForm = ({ isSignIn }: Props) => {
 
   const handleSignIn = async () => {
     setError(null);
-    // TODO remove console log
     try {
       if (isSignIn) {
         const user = await signIn(email, password);
         console.log(user.uid);
         router.push('/dashboard');
       } else {
+        if (!name.trim()) {
+          setError('Please enter your name');
+          return;
+        }
         const user = await signUp(email, password);
+        // ✅ create users/{uid} with email & name
+        await setDoc(doc(db, "users", user.uid), {
+          email,
+          name: name.trim(),
+        });
         console.log(user.uid);
         router.push('/dashboard');
       }
     } catch (err: unknown) {
-      if (
-        typeof err === 'object' &&
-        err !== null &&
-        'code' in err &&
-        typeof (err as Record<string, unknown>).code === 'string'
-      ) {
-        const code = (err as { code: string }).code;
+      if (typeof err === 'object' && err && 'code' in err && typeof (err as any).code === 'string') {
+        const code = (err as any).code as string;
         if (isSignIn) {
-          if (code === 'auth/user-not-found' || code === 'auth/wrong-password') {
-            setError('Invalid email or password');
-          } else if (code === 'auth/invalid-email') {
-            setError('Invalid email format');
-          } else {
-            setError('Sign in failed. Please try again.');
-          }
+          if (code === 'auth/user-not-found' || code === 'auth/wrong-password') setError('Invalid email or password');
+          else if (code === 'auth/invalid-email') setError('Invalid email format');
+          else setError('Sign in failed. Please try again.');
         } else {
-          if (code === 'auth/email-already-in-use') {
-            setError('Email already in use');
-          } else if (code === 'auth/invalid-email') {
-            setError('Invalid email format');
-          } else if (code === 'auth/weak-password') {
-            setError('Password should be at least 6 characters');
-          } else {
-            setError('Sign up failed. Please try again.');
-          }
+          if (code === 'auth/email-already-in-use') setError('Email already in use');
+          else if (code === 'auth/invalid-email') setError('Invalid email format');
+          else if (code === 'auth/weak-password') setError('Password should be at least 6 characters');
+          else setError('Sign up failed. Please try again.');
         }
       } else {
         setError('An unexpected error occurred');
@@ -71,27 +198,37 @@ const AuthForm = ({ isSignIn }: Props) => {
     <div className="bg-white min-h-screen flex justify-center pt-[450px]">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          {error && (
-            <p className="text-sm text-red-600 font-medium pt-2">
-              {error}
-            </p>
-          )}
-          <CardTitle>
-            {isSignIn ? 'Login to your account' : 'Create your account'}
-          </CardTitle>
+          {error && <p className="text-sm text-red-600 font-medium pt-2">{error}</p>}
+          <CardTitle>{isSignIn ? 'Login to your account' : 'Create your account'}</CardTitle>
           <CardDescription>
-            {isSignIn ? ' Enter your email below to login to your account' : 'Enter your email below to create your account'}
+            {isSignIn ? ' Enter your email below to login to your account' : 'Enter your details to create your account'}
           </CardDescription>
-          <Button
-            variant="link"
-            onClick={() => router.push(isSignIn ? '/signup' : '/')}
-          >
+          <Button variant="link" onClick={() => router.push(isSignIn ? '/signup' : '/')}>
             {isSignIn ? 'Sign Up' : 'Sign In'}
           </Button>
         </CardHeader>
+
         <CardContent>
-          <form onSubmit={handleSignIn}>
+          {/* prevent page refresh on submit */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSignIn();
+            }}
+          >
             <div className="flex flex-col gap-6">
+              {!isSignIn && (                                          /* Name only for Sign Up */
+                <div className="grid gap-2">
+                  <Label htmlFor="name">Name</Label>
+                  <Input
+                    id="name"
+                    placeholder="Your name"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                </div>
+              )}
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
@@ -115,19 +252,18 @@ const AuthForm = ({ isSignIn }: Props) => {
                   onChange={(e) => setPassword(e.target.value)}
                 />
               </div>
+              {/* Submit button inside form so Enter key works */}
+              <Button type="submit">{isSignIn ? "Sign In" : "Sign Up"}</Button>
             </div>
           </form>
         </CardContent>
-        <CardFooter className="flex-col gap-2">
-          <Button
-            onClick={handleSignIn}
-          >
-            {isSignIn ? "Sign In" : "Sign Up"}
-          </Button>
-        </CardFooter>
+
+        {/* If you prefer button outside the form: keep below and remove the one above */}
+        {/* <CardFooter className="flex-col gap-2">
+          <Button onClick={handleSignIn}>{isSignIn ? "Sign In" : "Sign Up"}</Button>
+        </CardFooter> */}
       </Card>
     </div>
-
-  )
+  );
 }
-export default AuthForm
+export default AuthForm;

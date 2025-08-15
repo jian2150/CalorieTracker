@@ -4,6 +4,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "../components/appsidebar";
 import { ChartAreaInteractive } from "../components/chartarea";
 import { SiteHeader } from "../components/header";
+import  MealSetList  from "../components/sectioncards";
 
 export default function HistoryPage() {
     return (
@@ -24,7 +25,8 @@ export default function HistoryPage() {
                     <div className="@container/main flex flex-1 flex-col gap-2">
                         <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
                             <div className="px-4 lg:px-6">
-                                
+                                        <MealSetList/>
+
                             </div>
                         </div>
                     </div>
@@ -34,6 +36,7 @@ export default function HistoryPage() {
 
 
         </SidebarProvider>
+
 
     )
 }
