@@ -2,7 +2,6 @@
 "use client"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "../components/appsidebar";
-// import { ChartAreaInteractive } from "../components/chartarea";
 import { SiteHeader } from "../components/header";
 import  MealSetList  from "../components/sectioncards";
 
@@ -10,7 +9,7 @@ export default function HistoryPage() {
     return (
         <SidebarProvider
             style={
-                {   
+                {
                     "--sidebar-width": "calc(var(--spacing) * 72)",
                     "--header-height": "calc(var(--spacing) * 12)",
                 } as React.CSSProperties
