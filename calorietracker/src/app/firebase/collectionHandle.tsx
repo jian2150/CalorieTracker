@@ -1,4 +1,3 @@
-// DO NOT DO THIS IN LARGE PROJECTS
 
 import type { NextApiRequest, NextApiResponse } from 'next';
 import admin from 'firebase-admin';
