@@ -206,8 +206,8 @@ const data = {
   ],
   navSecondary: [{ title: "Settings", url: "#", icon: IconSettings }],
   documents: [
-    { name: "Data Library", url: "#", icon: IconDatabase },
-    { name: "Reports", url: "#", icon: IconReport },
+    // { name: "Data Library", url: "#", icon: IconDatabase },
+    // { name: "Reports", url: "#", icon: IconReport },
   ],
 };
 
