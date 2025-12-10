@@ -3,7 +3,7 @@
 
 import * as React from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
-import { collection, query, where, orderBy, getDocs } from "firebase/firestore";
+import { collection, query, where, orderBy, getDocs, Timestamp } from "firebase/firestore";
 import { db } from "../firebase/firebaseConfig";
 import { useAuth } from "../firebase/authContext";
 
@@ -24,7 +24,7 @@ import {
 const chartConfig = {
   calories: {
     label: "Calories",
-    color: "var(--primary)",
+    color: "#000000",
   },
 } satisfies ChartConfig;
 
@@ -43,14 +43,32 @@ export function ChartAreaInteractive() {
       else if (range === "1m") cutoff.setMonth(cutoff.getMonth() - 1);
       else if (range === "3m") cutoff.setMonth(cutoff.getMonth() - 3);
 
-      const q = query(
-        collection(db, "calorie_entries"),
-        where("uid", "==", user.uid),
-        where("createdAt", ">=", cutoff),
-        orderBy("createdAt", "asc")
-      );
+      let snap;
+      try {
+        const q = query(
+          collection(db, "calorie_entries"),
+          where("uid", "==", user.uid),
+          where("createdAt", ">=", Timestamp.fromDate(cutoff)),
+          orderBy("createdAt", "asc")
+        );
+        snap = await getDocs(q);
+      } catch (indexError: any) {
+        // If composite index is missing, try without orderBy
+        if (indexError?.code === "failed-precondition") {
+          console.warn("Composite index missing, fetching without orderBy");
+          const q = query(
+            collection(db, "calorie_entries"),
+            where("uid", "==", user.uid),
+            where("createdAt", ">=", Timestamp.fromDate(cutoff))
+          );
+          snap = await getDocs(q);
+        } else {
+          console.error("Error fetching calories:", indexError);
+          setData([]);
+          return;
+        }
+      }
 
-      const snap = await getDocs(q);
       const result: { [date: string]: number } = {};
 
       snap.forEach((doc) => {
@@ -75,10 +93,10 @@ export function ChartAreaInteractive() {
   }, [user, range]);
 
   return (
-    <Card className="@container/card">
+    <Card className="@container/card bg-white shadow-sm border border-gray-200">
       <CardHeader>
         <div className="flex justify-between items-center">
-          <CardTitle>Calories Over Time</CardTitle>
+          <CardTitle className="text-xl font-semibold text-gray-900">Calories Over Time</CardTitle>
           <div className="flex gap-2">
             {[
               { label: "7D", value: "7d" },
@@ -88,8 +106,10 @@ export function ChartAreaInteractive() {
               <button
                 key={opt.value}
                 onClick={() => setRange(opt.value as "7d" | "1m" | "3m")}
-                className={`px-2 py-1 rounded-md text-sm border ${
-                  range === opt.value ? "bg-primary text-white" : "bg-muted"
+                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                  range === opt.value
+                    ? "bg-black text-white"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                 }`}
               >
                 {opt.label}
@@ -99,22 +119,24 @@ export function ChartAreaInteractive() {
         </div>
       </CardHeader>
 
-      <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
-        <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
+      <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6 pb-6">
+        <ChartContainer config={chartConfig} className="aspect-auto h-[400px] w-full">
           <AreaChart data={data}>
             <defs>
               <linearGradient id="fillCalories" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-calories)" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="var(--color-calories)" stopOpacity={0.1} />
+                <stop offset="5%" stopColor="#4B5563" stopOpacity={0.3} />
+                <stop offset="50%" stopColor="#6B7280" stopOpacity={0.2} />
+                <stop offset="95%" stopColor="#9CA3AF" stopOpacity={0.1} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} />
+            <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#E5E7EB" />
             <XAxis
               dataKey="date"
               tickLine={false}
               axisLine={false}
               tickMargin={8}
               minTickGap={32}
+              tick={{ fill: "#6B7280", fontSize: 12 }}
               tickFormatter={(value) =>
                 new Date(value).toLocaleDateString("en-US", {
                   month: "short",
@@ -140,7 +162,7 @@ export function ChartAreaInteractive() {
               dataKey="calories"
               type="monotone"
               fill="url(#fillCalories)"
-              stroke="var(--color-calories)"
+              stroke="#000000"
               strokeWidth={2}
             />
           </AreaChart>
