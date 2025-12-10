@@ -170,7 +170,6 @@ import { doc, getDoc } from "firebase/firestore";
 const data = {
   navMain: [
     { title: "Dashboard", url: "/dashboard", icon: IconDashboard },
-    { title: "Goals ", url: "#", icon: IconListDetails },
     { title: "History", url: "/history", icon: IconHistory },
     { title: "Meals", url: "/meals", icon: IconMeat },
   ],

@@ -11,7 +11,11 @@ export async function POST(req: NextRequest) {
     const buffer = Buffer.from(await file.arrayBuffer())
     const base64 = `data:${file.type};base64,${buffer.toString("base64")}`
 
-    const prompt = `Estimate the total calories in the image. Reply with only the number of calories (just a number, no text).`
+    const prompt = `Analyze this food image and provide:
+1. The name/description of the food (e.g., "Scrambled Eggs with Toast")
+2. The estimated total calories
+
+Respond in JSON format: {"name": "Food Name", "calories": 310}`
 
     const res = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
@@ -30,7 +34,7 @@ export async function POST(req: NextRequest) {
                     ],
                 },
             ],
-            max_tokens: 10,
+            max_tokens: 150,
         }),
     })
 
@@ -43,5 +47,19 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "No output from GPT" }, { status: 500 });
     }
 
-    return NextResponse.json({ calories: output })
+    try {
+        // Try to parse JSON response
+        const parsed = JSON.parse(output);
+        return NextResponse.json({ 
+            name: parsed.name || "Unknown Food", 
+            calories: parsed.calories || 0 
+        });
+    } catch {
+        // Fallback: try to extract calories from text response
+        const caloriesMatch = output.match(/\d+/);
+        return NextResponse.json({ 
+            name: "Food Item", 
+            calories: caloriesMatch ? parseInt(caloriesMatch[0]) : 0 
+        });
+    }
 }

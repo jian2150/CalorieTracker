@@ -392,39 +392,99 @@ export default function MealSetList() {
 
   if (!mealSets.length) {
     return (
-      <div className="text-sm text-muted-foreground px-4">
-        No meal sets yet.
+      <div className="flex flex-col items-center justify-center py-12 px-4">
+        <div className="text-center">
+          <p className="text-lg font-medium text-gray-900 mb-2">No meal sets yet</p>
+          <p className="text-sm text-gray-600">Create your first meal set to get started</p>
+        </div>
       </div>
     );
   }
 
+  const formatDateTime = (ts?: FBTimestamp) => {
+    if (!ts) return "No date";
+    const date = ts.toDate();
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+  };
+
   return (
     <>
-      <div className="grid grid-cols-1 gap-4 px-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {mealSets.map((meal) => (
-          <Card key={meal.id} className="@container/card shadow-sm border">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-                {meal.name || "Untitled"}
-              </CardTitle>
+          <Card key={meal.id} className="bg-white shadow-sm border border-gray-200">
+            <CardHeader className="pb-3">
+              <div className="flex items-start justify-between gap-2">
+                <CardTitle className="text-xl font-bold text-gray-900 flex-1">
+                  {meal.name || "Untitled"}
+                </CardTitle>
+                <span className="bg-green-500 text-white text-sm font-medium px-3 py-1 rounded-full whitespace-nowrap">
+                  {meal.calories} kcal
+                </span>
+              </div>
             </CardHeader>
-            <CardContent className="pt-0">
-              <p className="text-sm text-muted-foreground">{fmtDate(meal.createdAt)}</p>
-              <p className="mt-2 font-bold">{meal.calories} kcal</p>
+            <CardContent className="pt-0 pb-4">
+              <div className="flex items-center gap-2 text-sm text-gray-600">
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                <span>{formatDateTime(meal.createdAt)}</span>
+              </div>
             </CardContent>
-            <CardFooter className="pt-2 flex gap-2">
+            <CardFooter className="pt-0 flex gap-2">
               <Button
                 size="sm"
                 onClick={() => onApply(meal)}
                 disabled={applyingId === meal.id}
+                className="bg-green-500 hover:bg-green-600 text-white flex-1"
               >
                 {applyingId === meal.id ? "Applying..." : "Apply"}
               </Button>
-              <Button size="sm" variant="outline" onClick={() => onOpenEdit(meal)}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onOpenEdit(meal)}
+                className="flex-1"
+              >
                 Edit
               </Button>
-              <Button size="sm" variant="destructive" onClick={() => onDelete(meal.id)}>
-                Delete
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onDelete(meal.id)}
+                className="px-3"
+              >
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                  />
+                </svg>
               </Button>
             </CardFooter>
           </Card>

@@ -2,6 +2,8 @@
 
 import { type Icon } from "@tabler/icons-react"
 import { useRouter } from "next/navigation"
+import { Button } from "@/components/ui/button"
+import { IconUpload } from "@tabler/icons-react"
 
 import {
   SidebarGroup,
@@ -28,7 +30,14 @@ export function NavMain({
       <SidebarGroupContent className="flex flex-col gap-2">
         <SidebarMenu>
           <SidebarMenuItem className="flex items-center gap-2">
-            <AddForm />
+            <AddForm 
+              trigger={
+                <Button className="w-full bg-green-500 hover:bg-green-600 text-white flex items-center gap-2">
+                  <IconUpload className="size-4" />
+                  Upload Photo
+                </Button>
+              }
+            />
           </SidebarMenuItem>
         </SidebarMenu>
 
